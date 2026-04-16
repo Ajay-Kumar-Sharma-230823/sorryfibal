@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Sorry 🐾</title>
+  <meta name="description" content="A heartfelt cinematic apology experience."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="sad-state" id="body">
+
+  <!-- ░░ LAYER 0 — ambient BG canvas ░░ -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- ░░ LAYER 1 — gradient mesh ░░ -->
+  <div class="grad-mesh" id="gradMesh"></div>
+
+  <!-- ░░ LAYER 2 — cinematic vignette ░░ -->
+  <div class="vignette"></div>
+
+  <!-- ░░ LAYER 3 — floating fx ░░ -->
+  <div class="fx-layer" id="fxLayer"></div>
+
+  <!-- ░░ LAYER 4 — celebration canvas ░░ -->
+  <canvas id="celebCanvas"></canvas>
+
+  <!-- ══════════════════════════════════
+       MAIN APP
+  ══════════════════════════════════ -->
+  <div id="app">
+
+    <!-- Top badge -->
+    <div class="top-badge glass" id="topBadge">
+      <span class="badge-dot"></span>
+      <span class="badge-text">a message, just for you</span>
+    </div>
+
+    <!-- ── HERO: SORRY + DOG ── -->
+    <section class="hero" id="hero">
+
+      <!-- Vertical S-o-o-o-r-r-r-r-y-y-y-y -->
+      <div class="sorry-rail" id="sorryRail">
+        <span class="sl" style="--i:0">S</span>
+        <span class="sl" style="--i:1">o</span>
+        <span class="sl" style="--i:2">o</span>
+        <span class="sl" style="--i:3">o</span>
+        <span class="sl" style="--i:4">r</span>
+        <span class="sl" style="--i:5">r</span>
+        <span class="sl" style="--i:6">r</span>
+        <span class="sl" style="--i:7">r</span>
+        <span class="sl" style="--i:8">y</span>
+        <span class="sl" style="--i:9">y</span>
+        <span class="sl" style="--i:10">y</span>
+        <span class="sl" style="--i:11">y</span>
+      </div>
+
+      <!-- ── DOG STAGE ── -->
+      <div class="dog-stage" id="dogStage">
+        <!-- Cinematic light beam -->
+        <div class="light-beam" id="lightBeam"></div>
+        <!-- Aura / glow ring -->
+        <div class="dog-aura" id="dogAura"></div>
+
+        <!-- Dog Wrapper — GSAP animates this -->
+        <div class="dog-wrap" id="dogWrap">
+
+          <!-- ████ CHIBI KAWAII BEAR-DOG SVG ████ -->
+          <svg id="dogSvg" class="dog-svg" viewBox="0 0 400 500"
+               xmlns="http://www.w3.org/2000/svg" overflow="visible">
+            <defs>
+              <radialGradient id="gBody" cx="38%" cy="28%" r="68%">
+                <stop offset="0%"  stop-color="#f0b870"/>
+                <stop offset="55%" stop-color="#d48a3a"/>
+                <stop offset="100%" stop-color="#b86020"/>
+              </radialGradient>
+              <radialGradient id="gBelly" cx="50%" cy="30%" r="65%">
+                <stop offset="0%"  stop-color="#fef4d8"/>
+                <stop offset="100%" stop-color="#f0cc88"/>
+              </radialGradient>
+              <radialGradient id="gHead" cx="35%" cy="25%" r="70%">
+                <stop offset="0%"  stop-color="#f5c070"/>
+                <stop offset="50%" stop-color="#e0943c"/>
+                <stop offset="100%" stop-color="#c07030"/>
+              </radialGradient>
+              <radialGradient id="gEye" cx="32%" cy="28%" r="68%">
+                <stop offset="0%"  stop-color="#3d2810"/>
+                <stop offset="60%" stop-color="#1e0e04"/>
+                <stop offset="100%" stop-color="#0a0400"/>
+              </radialGradient>
+              <radialGradient id="gEarInner" cx="50%" cy="45%" r="55%">
+                <stop offset="0%"  stop-color="#c86828"/>
+                <stop offset="100%" stop-color="#a04c18"/>
+              </radialGradient>
+              <filter id="fDogShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="rgba(100,40,0,0.30)"/>
+              </filter>
+              <filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="fEyeGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <!-- Happy state clip for smile overlay -->
+            </defs>
+
+            <!-- ── Ground shadow ── -->
+            <ellipse id="dogGroundShadow" cx="200" cy="484" rx="92" ry="13"
+                     fill="rgba(80,30,0,0.22)"/>
+
+            <!-- ── EARS (round, behind head) ── -->
+            <g id="dogEarL" class="ear">
+              <circle cx="130" cy="112" r="44" fill="url(#gBody)"/>
+              <circle cx="130" cy="118" r="26" fill="url(#gEarInner)" opacity="0.65"/>
+              <!-- ear highlight -->
+              <ellipse cx="118" cy="100" rx="12" ry="9"
+                       fill="rgba(255,210,160,0.28)"/>
+            </g>
+            <g id="dogEarR" class="ear">
+              <circle cx="270" cy="112" r="44" fill="url(#gBody)"/>
+              <circle cx="270" cy="118" r="26" fill="url(#gEarInner)" opacity="0.65"/>
+              <ellipse cx="258" cy="100" rx="12" ry="9"
+                       fill="rgba(255,210,160,0.28)"/>
+            </g>
+
+            <!-- ── BODY ── -->
+            <g id="dogBodyG" filter="url(#fDogShadow)">
+              <ellipse cx="200" cy="362" rx="108" ry="112" fill="url(#gBody)"/>
+              <!-- cream belly -->
+              <ellipse cx="200" cy="378" rx="70" ry="84" fill="url(#gBelly)"/>
+              <!-- body highlight -->
+              <ellipse cx="168" cy="300" rx="26" ry="38"
+                       fill="rgba(255,220,150,0.22)"/>
+            </g>
+
+            <!-- ── ARMS (holding sign down) ── -->
+            <g id="dogArms">
+              <!-- left arm -->
+              <ellipse cx="114" cy="400" rx="30" ry="23"
+                       fill="url(#gBody)" transform="rotate(-38 114 400)"/>
+              <ellipse cx="100" cy="428" rx="25" ry="19"
+                       fill="url(#gBody)" transform="rotate(-25 100 428)"/>
+              <!-- right arm -->
+              <ellipse cx="286" cy="400" rx="30" ry="23"
+                       fill="url(#gBody)" transform="rotate(38 286 400)"/>
+              <ellipse cx="300" cy="428" rx="25" ry="19"
+                       fill="url(#gBody)" transform="rotate(25 300 428)"/>
+            </g>
+
+            <!-- ── SORRY SIGN ── -->
+            <g id="dogSign" class="dog-sign">
+              <!-- wood shadow -->
+              <rect x="118" y="437" width="164" height="52" rx="14"
+                    fill="rgba(0,0,0,0.15)" transform="translate(3,5)"/>
+              <!-- board -->
+              <rect x="118" y="437" width="164" height="52" rx="14"
+                    fill="#fdf3e0" stroke="#c8a060" stroke-width="2.5"/>
+              <!-- inner bevel -->
+              <rect x="125" y="444" width="150" height="38" rx="10"
+                    fill="none" stroke="rgba(200,160,80,0.35)" stroke-width="1.2"/>
+              <!-- strings -->
+              <line x1="142" y1="437" x2="134" y2="423" stroke="#b07840"
+                    stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="258" y1="437" x2="266" y2="423" stroke="#b07840"
+                    stroke-width="2.5" stroke-linecap="round"/>
+              <!-- SORRY — each letter a different gradient color -->
+              <text x="141" y="471" font-family="'Outfit',sans-serif"
+                    font-weight="900" font-size="23" fill="#f87171">S</text>
+              <text x="162" y="471" font-family="'Outfit',sans-serif"
+                    font-weight="900" font-size="23" fill="#fb923c">O</text>
+              <text x="184" y="471" font-family="'Outfit',sans-serif"
+                    font-weight="900" font-size="23" fill="#a78bfa">R</text>
+              <text x="204" y="471" font-family="'Outfit',sans-serif"
+                    font-weight="900" font-size="23" fill="#34d399">R</text>
+              <text x="224" y="471" font-family="'Outfit',sans-serif"
+                    font-weight="900" font-size="23" fill="#60a5fa">Y</text>
+            </g>
+
+            <!-- ── HEAD (rendered above body) ── -->
+            <g id="dogHeadG" filter="url(#fDogShadow)">
+              <!-- head sphere -->
+              <circle cx="200" cy="216" r="108" fill="url(#gHead)"/>
+              <!-- head top highlight -->
+              <ellipse cx="168" cy="162" rx="40" ry="30"
+                       fill="rgba(255,235,180,0.30)"/>
+
+              <!-- ── Snout/muzzle ── -->
+              <ellipse cx="200" cy="260" rx="54" ry="40" fill="url(#gBelly)"/>
+              <!-- muzzle sheen -->
+              <ellipse cx="182" cy="248" rx="16" ry="11"
+                       fill="rgba(255,255,255,0.22)"/>
+
+              <!-- ── NOSE ── -->
+              <ellipse cx="200" cy="248" rx="20" ry="15" fill="#221208"/>
+              <ellipse cx="193" cy="242" rx="7" ry="5"
+                       fill="rgba(255,255,255,0.52)"/>
+              <!-- nose highlight 2 -->
+              <circle cx="205" cy="250" r="2.5"
+                      fill="rgba(255,255,255,0.25)"/>
+
+              <!-- ── MOUTH SAD (default) ── -->
+              <path id="mouthSad"
+                    d="M 183 272 Q 200 284 217 272"
+                    fill="none" stroke="#8a4f20" stroke-width="3.2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- ── MOUTH HAPPY (hidden until forgiven) ── -->
+              <path id="mouthHappy"
+                    d="M 178 272 Q 200 302 222 272"
+                    fill="none" stroke="#7a4010" stroke-width="3.8"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    opacity="0"/>
+
+              <!-- ── EYE WHITES ── -->
+              <ellipse cx="158" cy="208" rx="33" ry="36" fill="white"/>
+              <ellipse cx="242" cy="208" rx="33" ry="36" fill="white"/>
+              <!-- subtle eye shadow rim -->
+              <ellipse cx="158" cy="208" rx="33" ry="36" fill="none"
+                       stroke="rgba(160,100,40,0.15)" stroke-width="2"/>
+              <ellipse cx="242" cy="208" rx="33" ry="36" fill="none"
+                       stroke="rgba(160,100,40,0.15)" stroke-width="2"/>
+
+              <!-- ── IRIS & PUPIL LEFT ── -->
+              <g id="eyeLeftG">
+                <circle id="irisL" cx="158" cy="212" r="24" fill="url(#gEye)"/>
+                <circle cx="158" cy="212" r="15" fill="#080402"/>
+                <!-- main sparkle shine -->
+                <circle cx="167" cy="202" r="8" fill="white" filter="url(#fEyeGlow)"/>
+                <!-- secondary shine -->
+                <circle cx="149" cy="218" r="4" fill="rgba(255,255,255,0.55)"/>
+                <!-- tiny dot shine -->
+                <circle cx="165" cy="220" r="2" fill="rgba(255,255,255,0.30)"/>
+                <!-- EYELID (blink) -->
+                <ellipse id="eyelidL" cx="158" cy="192" rx="33" ry="1"
+                         fill="#d4894a"/>
+              </g>
+
+              <!-- ── IRIS & PUPIL RIGHT ── -->
+              <g id="eyeRightG">
+                <circle id="irisR" cx="242" cy="212" r="24" fill="url(#gEye)"/>
+                <circle cx="242" cy="212" r="15" fill="#080402"/>
+                <!-- main sparkle shine -->
+                <circle cx="251" cy="202" r="8" fill="white" filter="url(#fEyeGlow)"/>
+                <!-- secondary shine -->
+                <circle cx="233" cy="218" r="4" fill="rgba(255,255,255,0.55)"/>
+                <circle cx="249" cy="220" r="2" fill="rgba(255,255,255,0.30)"/>
+                <!-- EYELID (blink) -->
+                <ellipse id="eyelidR" cx="242" cy="192" rx="33" ry="1"
+                         fill="#d4894a"/>
+              </g>
+
+              <!-- ── EYEBROWS (sad — inner corners raised) ── -->
+              <path id="browL"
+                    d="M 132 180 Q 148 168 170 175"
+                    fill="none" stroke="#6a3810" stroke-width="4.5"
+                    stroke-linecap="round"/>
+              <path id="browR"
+                    d="M 230 175 Q 252 168 268 180"
+                    fill="none" stroke="#6a3810" stroke-width="4.5"
+                    stroke-linecap="round"/>
+
+              <!-- ── ROSY CHEEKS ── -->
+              <ellipse id="blushL" cx="124" cy="240" rx="24" ry="16"
+                       fill="rgba(255,110,145,0.32)"/>
+              <ellipse id="blushR" cx="276" cy="240" rx="24" ry="16"
+                       fill="rgba(255,110,145,0.32)"/>
+
+              <!-- ── TEAR (sad state) ── -->
+              <ellipse id="tear1" cx="140" cy="238" rx="5" ry="8"
+                       fill="rgba(150,200,255,0.78)"/>
+              <ellipse id="tear1shine" cx="138" cy="234" rx="2" ry="2.5"
+                       fill="rgba(255,255,255,0.80)"/>
+
+              <!-- ── SPARKLE DECO left eye ── -->
+              <g id="sparkL" class="eye-sparkle">
+                <path d="M134 182 l2 8 8 2 -8 2 -2 8 -2 -8 -8 -2 8 -2 Z"
+                      fill="#fbbf24" opacity="0.88"/>
+              </g>
+              <!-- ── SPARKLE DECO right eye ── -->
+              <g id="sparkR" class="eye-sparkle">
+                <path d="M266 180 l2 8 8 2 -8 2 -2 8 -2 -8 -8 -2 8 -2 Z"
+                      fill="#fbbf24" opacity="0.88"/>
+              </g>
+            </g>
+
+            <!-- ── SPARKLE CROSSES around dog ── -->
+            <g id="decoSparkles">
+              <!-- top-left cross -->
+              <g id="decoTL" class="deco-cross" transform="translate(72,68)">
+                <line x1="0" y1="-14" x2="0" y2="14" stroke="#a78bfa"
+                      stroke-width="3" stroke-linecap="round"/>
+                <line x1="-14" y1="0" x2="14" y2="0" stroke="#a78bfa"
+                      stroke-width="3" stroke-linecap="round"/>
+                <line x1="-9" y1="-9" x2="9" y2="9" stroke="#a78bfa"
+                      stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+                <line x1="9" y1="-9" x2="-9" y2="9" stroke="#a78bfa"
+                      stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+              </g>
+              <!-- top-right cross -->
+              <g id="decoTR" class="deco-cross" transform="translate(328,64)">
+                <line x1="0" y1="-13" x2="0" y2="13" stroke="#fbbf24"
+                      stroke-width="3" stroke-linecap="round"/>
+                <line x1="-13" y1="0" x2="13" y2="0" stroke="#fbbf24"
+                      stroke-width="3" stroke-linecap="round"/>
+                <line x1="-8" y1="-8" x2="8" y2="8" stroke="#fbbf24"
+                      stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+                <line x1="8" y1="-8" x2="-8" y2="8" stroke="#fbbf24"
+                      stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+              </g>
+              <!-- small dots -->
+              <circle cx="300" cy="120" r="5.5" fill="#fbbf24" opacity="0.82"/>
+              <circle cx="100" cy="155" r="4" fill="#c77dff" opacity="0.75"/>
+              <circle cx="60" cy="200" r="3" fill="#60a5fa" opacity="0.60"/>
+              <circle cx="340" cy="180" r="3.5" fill="#34d399" opacity="0.65"/>
+            </g>
+          </svg>
+
+          <!-- Tap hint -->
+          <div class="tap-hint" id="tapHint">tap me ↑</div>
+        </div>
+
+        <!-- Ground shadow glow -->
+        <div class="dog-ground-glow"></div>
+      </div>
+
+    </section>
+
+    <!-- ── BOTTOM ── -->
+    <section class="bottom" id="bottom">
+      <button class="forgive-btn" id="forgiveBtn">
+        <span class="btn-bg"></span>
+        <span class="btn-label">Okay… forgive? 🐾</span>
+        <span class="btn-glow-ring"></span>
+      </button>
+    </section>
+
+    <footer class="footer">made with care</footer>
+  </div>
+
+  <!-- ══════════════════════════════════
+       FORGIVEN OVERLAY
+  ══════════════════════════════════ -->
+  <div id="forgivenOverlay" class="forgiven-overlay">
+    <div class="forgiven-content" id="forgivenContent">
+      <div class="yay-emoji" id="yayEmoji">✨</div>
+      <div class="forgiven-back-btn glass" id="backBtn" onclick="resetExperience()">
+        ↩ start over
+      </div>
+    </div>
+  </div>
+
+  <!-- Music button -->
+  <button class="music-btn glass" id="musicBtn" title="Toggle ambient sound">
+    <svg id="musicOn" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+    </svg>
+    <svg id="musicOff" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+      <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" opacity="0.25"/>
+      <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

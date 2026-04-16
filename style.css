@@ -1,0 +1,611 @@
+/* ════════════════════════════════════════════════════
+   SORRY  ·  Premium Cinematic CSS  ·  Mobile-First
+   ════════════════════════════════════════════════════ */
+
+/* ── Google Fonts fallback ── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,300&display=swap');
+
+/* ── Design Tokens ── */
+:root {
+  /* Sad palette */
+  --sad-bg-a: #0e0520;
+  --sad-bg-b: #1c083a;
+  --sad-bg-c: #0b1040;
+  --sad-bg-d: #09051a;
+  --sad-aura:  rgba(180,120,255,0.28);
+  --sad-beam:  rgba(200,150,255,0.06);
+  --sad-letter-glow: rgba(180,120,255,0.65);
+
+  /* Happy palette */
+  --happy-bg-a: #ff7eb9;
+  --happy-bg-b: #c77dff;
+  --happy-bg-c: #74c7ec;
+  --happy-bg-d: #ffb347;
+  --happy-aura:  rgba(255,200,120,0.55);
+  --happy-beam:  rgba(255,220,180,0.18);
+
+  /* Typography */
+  --font-main: 'Outfit', sans-serif;
+  --font-display: 'Fraunces', serif;
+
+  /* Glass */
+  --glass-bg: rgba(255,255,255,0.10);
+  --glass-border: rgba(255,255,255,0.22);
+
+  --radius-pill: 999px;
+  --radius-card: 22px;
+  --radius-btn:  999px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  font-family: var(--font-main);
+  background: var(--sad-bg-d);
+  color: rgba(255,255,255,0.92);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ════════════════════════════════════════════════════
+   BACKGROUND LAYERS
+   ════════════════════════════════════════════════════ */
+
+/* Animated gradient canvas */
+#bgCanvas {
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Gradient mesh — transitions between sad / happy */
+.grad-mesh {
+  position: fixed; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: background 2s cubic-bezier(0.4,0,0.2,1),
+              filter    2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.sad-state .grad-mesh {
+  background:
+    radial-gradient(ellipse 130% 80% at 12%  8%,  rgba(255,100,160,0.45) 0%, transparent 52%),
+    radial-gradient(ellipse 100% 90% at 90%  5%,  rgba(180,100,255,0.42) 0%, transparent 52%),
+    radial-gradient(ellipse  80% 70% at 50% 50%,  rgba(80, 100,230,0.38) 0%, transparent 58%),
+    radial-gradient(ellipse  90% 60% at  8% 88%,  rgba(100,160,230,0.32) 0%, transparent 52%),
+    radial-gradient(ellipse  70% 80% at 88% 92%,  rgba(255,120,160,0.38) 0%, transparent 52%),
+    linear-gradient(150deg, #0e0520 0%, #1c083a 28%, #0d0f38 60%, #090415 100%);
+  filter: brightness(1) saturate(1);
+}
+
+.happy-state .grad-mesh {
+  background:
+    radial-gradient(ellipse 150% 100% at  0%  0%,  rgba(255,120,180,0.95) 0%, transparent 50%),
+    radial-gradient(ellipse 120% 100% at 100%  0%,  rgba(200,130,255,0.90) 0%, transparent 50%),
+    radial-gradient(ellipse 100%  80% at  50% 50%,  rgba(255,180,100,0.70) 0%, transparent 55%),
+    radial-gradient(ellipse 120%  80% at   0% 100%, rgba(100,200,240,0.80) 0%, transparent 50%),
+    radial-gradient(ellipse 120%  80% at 100% 100%, rgba(255,130,160,0.85) 0%, transparent 50%),
+    linear-gradient(135deg, #ff7eb9 0%, #c77dff 35%, #74c7ec 70%, #ffb347 100%);
+  filter: brightness(1.12) saturate(1.22);
+}
+
+/* Cinematic vignette */
+.vignette {
+  position: fixed; inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 80% 75% at 50% 42%,
+    transparent 35%,
+    rgba(0,0,0,0.32) 75%,
+    rgba(0,0,0,0.62) 100%
+  );
+  transition: opacity 1.8s ease;
+}
+.happy-state .vignette { opacity: 0.2; }
+
+/* FX Layer (floatables) */
+.fx-layer {
+  position: fixed; inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Celebration Canvas */
+#celebCanvas {
+  position: fixed; inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════════════════
+   MAIN APP
+   ════════════════════════════════════════════════════ */
+#app {
+  position: relative;
+  z-index: 10;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+}
+
+/* ── Top Badge ── */
+.top-badge {
+  margin-top: max(20px, env(safe-area-inset-top, 20px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.80);
+  opacity: 0; /* animated in by GSAP */
+}
+
+.badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #ff6b9d;
+  box-shadow: 0 0 8px #ff6b9d;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.5); opacity: 0.6; }
+}
+
+/* ── Glass Utility ── */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+/* ════════════════════════════════════════════════════
+   HERO SECTION
+   ════════════════════════════════════════════════════ */
+.hero {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px 4px;
+  position: relative;
+}
+
+/* ── Vertical SORRY Rail ── */
+.sorry-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  gap: 0px;
+}
+
+.sl {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.9rem, 7.5vw, 3.2rem);
+  line-height: 1.01;
+  font-weight: 300;
+  background: linear-gradient(180deg,
+    #ff6b9d 0%,
+    #e040fb 22%,
+    #c77dff 44%,
+    #7b8ef8 66%,
+    #74c7ec 88%,
+    #a0e0ff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(200,130,255,0.70))
+          drop-shadow(0 0 22px rgba(255,100,160,0.35));
+  opacity: 0;
+  transform: translateX(-24px) scale(0.85);
+  cursor: default;
+  user-select: none;
+  transition: filter 0.3s;
+  /* per-letter float (GSAP handles, but fallback) */
+}
+.sl:hover {
+  filter: drop-shadow(0 0 16px rgba(255,107,157,0.95))
+          drop-shadow(0 0 30px rgba(199,125,255,0.80));
+}
+
+/* ── DOG STAGE ── */
+.dog-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Cinematic light beam from top */
+.light-beam {
+  position: absolute;
+  top: -80px; left: 50%;
+  transform: translateX(-50%);
+  width: 220px; height: 400px;
+  background: conic-gradient(
+    from -8deg at 50% 0%,
+    transparent 0deg,
+    var(--sad-beam) 16deg,
+    transparent 32deg
+  );
+  pointer-events: none;
+  transition: background 1.8s ease, opacity 1.8s ease;
+}
+.happy-state .light-beam {
+  background: conic-gradient(
+    from -10deg at 50% 0%,
+    transparent 0deg,
+    var(--happy-beam) 20deg,
+    transparent 40deg
+  );
+  opacity: 1.4;
+}
+
+/* Aura glow ring */
+.dog-aura {
+  position: absolute;
+  width: 85%; padding-bottom: 85%;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    var(--sad-aura) 0%, transparent 68%);
+  pointer-events: none;
+  transition: background 1.5s ease, transform 1.5s ease;
+  animation: auraPulse 3.5s ease-in-out infinite;
+}
+@keyframes auraPulse {
+  0%,100% { transform: scale(1);    opacity: 0.75; }
+  50%      { transform: scale(1.14); opacity: 1; }
+}
+.happy-state .dog-aura {
+  background: radial-gradient(circle,
+    var(--happy-aura) 0%, transparent 68%);
+}
+
+/* Dog wrap — GSAP will animate this element */
+.dog-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 290px;
+  cursor: pointer;
+}
+
+.dog-svg {
+  width: 100%; height: auto;
+  display: block;
+  filter:
+    drop-shadow(0 24px 40px rgba(120,50,0,0.35))
+    drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  transition: filter 1.4s ease;
+  will-change: filter, transform;
+}
+.happy-state .dog-svg {
+  filter:
+    drop-shadow(0 0 30px rgba(255,190,80,0.70))
+    drop-shadow(0 0 60px rgba(255,120,180,0.45))
+    drop-shadow(0 24px 40px rgba(120,50,0,0.20));
+}
+
+/* Tap hint */
+.tap-hint {
+  position: absolute;
+  bottom: -28px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.40);
+  white-space: nowrap;
+  animation: hintPulse 2.8s ease-in-out infinite 2.5s;
+}
+@keyframes hintPulse {
+  0%,100% { opacity: 0.40; }
+  50%      { opacity: 0.85; }
+}
+
+/* Ground glow */
+.dog-ground-glow {
+  width: 60%; height: 18px;
+  border-radius: 50%;
+  background: rgba(180,100,255,0.22);
+  filter: blur(12px);
+  margin-top: -8px;
+  transition: background 1.5s ease;
+}
+.happy-state .dog-ground-glow {
+  background: rgba(255,180,80,0.35);
+}
+
+/* Dog SVG elements: ear/body animation */
+.ear { transition: transform 0.4s ease; }
+
+/* Eye sparkle deco spin */
+.eye-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 4s linear infinite;
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+#sparkR { animation-direction: reverse; animation-duration: 3.5s; }
+
+/* Deco cross spin */
+.deco-cross {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 5s linear infinite;
+}
+#decoTR { animation-direction: reverse; animation-duration: 4s; }
+
+/* Dog body CSS breathing fallback */
+#dogBodyG {
+  animation: breathe 3.2s ease-in-out infinite;
+  transform-origin: 200px 450px;
+  transform-box: fill-box;
+}
+@keyframes breathe {
+  0%,100% { transform: scaleY(1);    }
+  50%      { transform: scaleY(1.03); }
+}
+#dogHeadG {
+  transform-origin: 200px 280px;
+  transform-box: fill-box;
+}
+
+/* Sign wobble */
+#dogSign {
+  transform-origin: 200px 437px;
+  transform-box: fill-box;
+  animation: signWobble 4.5s ease-in-out infinite;
+}
+@keyframes signWobble {
+  0%,100% { transform: rotate(-1.5deg); }
+  50%      { transform: rotate(1.5deg); }
+}
+
+/* Tear drip */
+#tear1, #tear1shine {
+  animation: tearDrip 5s ease-in infinite;
+}
+@keyframes tearDrip {
+  0%      { transform: translateY(0); opacity: 0.80; }
+  70%     { transform: translateY(20px); opacity: 0.40; }
+  100%    { transform: translateY(24px); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════════
+   BOTTOM SECTION
+   ════════════════════════════════════════════════════ */
+.bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  margin-top: 12px;
+  opacity: 0; /* GSAP entry */
+}
+
+/* Message card */
+.msg-card {
+  width: 100%;
+  border-radius: var(--radius-card);
+  padding: 18px 24px;
+  text-align: center;
+}
+.msg-main {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.90);
+}
+.msg-sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.48);
+  letter-spacing: 0.02em;
+}
+
+/* ── FORGIVE BUTTON ── */
+.forgive-btn {
+  position: relative;
+  width: 100%; max-width: 310px;
+  padding: 0;
+  border: none; outline: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-btn);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-bg {
+  display: block;
+  padding: 18px 40px;
+  border-radius: var(--radius-btn);
+  background: linear-gradient(120deg,
+    #ff6b9d 0%, #c77dff 50%, #5e81f4 100%);
+  background-size: 200% 200%;
+  animation: btnGradShift 4s ease infinite;
+  position: relative; z-index: 2;
+  box-shadow:
+    0 4px 22px rgba(255,107,157,0.55),
+    0 10px 44px rgba(199,125,255,0.38),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-label {
+  position: absolute;
+  inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-main);
+  font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 0.02em;
+  color: white;
+  pointer-events: none;
+}
+.btn-glow-ring {
+  position: absolute;
+  inset: -5px; z-index: 1;
+  border-radius: var(--radius-btn);
+  background: linear-gradient(120deg, #ff6b9d, #c77dff, #5e81f4);
+  filter: blur(18px);
+  opacity: 0.55;
+  animation: glowRingPulse 3s ease-in-out infinite;
+}
+@keyframes glowRingPulse {
+  0%,100% { opacity: 0.45; transform: scale(1); }
+  50%      { opacity: 0.75; transform: scale(1.05); }
+}
+@keyframes btnGradShift {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+.forgive-btn:hover .btn-bg {
+  transform: scale(1.04) translateY(-2px);
+  box-shadow:
+    0 8px 32px rgba(255,107,157,0.70),
+    0 18px 50px rgba(199,125,255,0.50),
+    inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.forgive-btn:active .btn-bg { transform: scale(0.97); }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 24px;
+  font-size: 0.64rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgba(255,255,255,0.20);
+  opacity: 0; /* GSAP entry */
+}
+
+/* ════════════════════════════════════════════════════
+   FLOATABLES (hearts, paw prints — JS-spawned)
+   ════════════════════════════════════════════════════ */
+.floatable {
+  position: absolute;
+  font-size: 1.5rem;
+  pointer-events: none;
+  animation: floatUp var(--dur, 2.2s) ease-out var(--delay, 0s) forwards;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(0.5) rotate(-12deg); opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: 0.7; }
+  100% { transform: translateY(-230px) scale(1.3) rotate(14deg); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════════════
+   FORGIVEN OVERLAY
+   ════════════════════════════════════════════════════ */
+.forgiven-overlay {
+  position: fixed; inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.forgiven-overlay.active {
+  pointer-events: all;
+  opacity: 1;
+}
+
+.forgiven-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.yay-emoji {
+  font-size: clamp(5rem, 22vw, 9rem);
+  filter: drop-shadow(0 0 40px rgba(255,255,255,0.9));
+  transform: scale(0);
+  display: block;
+}
+
+.forgiven-back-btn {
+  padding: 11px 28px;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  border: none; outline: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: background 0.2s, transform 0.15s;
+}
+.forgiven-back-btn:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(10px) scale(1.04);
+}
+
+/* ════════════════════════════════════════════════════
+   MUSIC BUTTON
+   ════════════════════════════════════════════════════ */
+.music-btn {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 16px));
+  right: 16px;
+  z-index: 300;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: none; outline: none;
+  color: rgba(255,255,255,0.68);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+  opacity: 0; /* GSAP entry */
+}
+.music-btn:hover { transform: scale(1.12); }
+
+/* ════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════ */
+@media (max-width: 360px) {
+  .sl { font-size: 1.7rem; }
+  .dog-wrap { max-width: 235px; }
+  .sorry-rail { width: 44px; }
+}
+@media (min-width: 420px) {
+  .sl { font-size: 3rem; }
+  .dog-wrap { max-width: 310px; }
+}
+@media (min-height: 800px) {
+  .hero { padding-top: 20px; }
+}
